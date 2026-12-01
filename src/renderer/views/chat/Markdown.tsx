@@ -1,5 +1,5 @@
 import { memo, useState, type ReactNode } from "react";
-import ReactMarkdown, { type Components } from "react-markdown";
+import ReactMarkdown, { defaultUrlTransform, type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 
 /**
@@ -12,12 +12,14 @@ import remarkGfm from "remark-gfm";
 export const Markdown = memo(function Markdown({ text }: { text: string }) {
   return (
     <div className="markdown selectable">
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={COMPONENTS}>
+      <ReactMarkdown remarkPlugins={[remarkGfm]} components={COMPONENTS} urlTransform={urlTransform}>
         {text}
       </ReactMarkdown>
     </div>
   );
 });
+
+const urlTransform = (url: string) => (/^computer:/i.test(url) ? url : defaultUrlTransform(url));
 
 const COMPONENTS: Components = {
   a: ({ href, children }) => <Link href={href}>{children}</Link>,
@@ -34,7 +36,57 @@ const COMPONENTS: Components = {
   input: ({ checked }) => <input type="checkbox" checked={Boolean(checked)} readOnly disabled />,
 };
 
+const FOUND = /^computer:/i;
+
+function pathOf(href: string): string {
+  const raw = href.replace(FOUND, "").replace(/^\/+/, "");
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return raw;
+  }
+}
+
+/** A file the agent found: its name opens it, the small folder button shows where it is. */
+function FoundLink({ path, children }: { path: string; children: ReactNode }) {
+  const [failed, setFailed] = useState<string | null>(null);
+  const run = (action: "open" | "reveal") => {
+    setFailed(null);
+    window.desktop.found[action](path).catch((error: unknown) => {
+      setFailed(error instanceof Error ? error.message : "No se pudo abrir.");
+    });
+  };
+  return (
+    <span className="markdown__found">
+      <a
+        href="#"
+        className="markdown__link"
+        title={path}
+        onClick={(event) => {
+          event.preventDefault();
+          run("open");
+        }}
+      >
+        {children}
+      </a>{" "}
+      <a
+        href="#"
+        className="markdown__link markdown__found-folder"
+        title="Mostrar en su carpeta"
+        onClick={(event) => {
+          event.preventDefault();
+          run("reveal");
+        }}
+      >
+        📂 carpeta
+      </a>
+      {failed && <span className="markdown__found-error"> ({failed})</span>}
+    </span>
+  );
+}
+
 function Link({ href, children }: { href?: string; children: ReactNode }) {
+  if (href && FOUND.test(href)) return <FoundLink path={pathOf(href)}>{children}</FoundLink>;
   const safe = href && /^(https?:|mailto:)/i.test(href) ? href : undefined;
   if (!safe) return <span className="markdown__link markdown__link--inert">{children}</span>;
   return (

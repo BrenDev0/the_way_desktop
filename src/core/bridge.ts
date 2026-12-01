@@ -174,6 +174,13 @@ export interface DesktopBridge {
   links: {
     open(url: string): Promise<void>;
   };
+  /** A file or folder the agent found on the computer, by its "<granted folder>/<path>" name. */
+  found: {
+    /** Opens it in its own program (a folder opens in Explorer); a type that could run code is shown in its folder instead. */
+    open(path: string): Promise<void>;
+    /** Shows it in Explorer / Finder. */
+    reveal(path: string): Promise<void>;
+  };
   app: {
     /** Asks the server for the latest published version of this installer and compares it
      *  with the running one. Never rejects: a server that cannot be asked is `failed`. */
@@ -318,6 +325,8 @@ export const CHANNELS = {
   dockApprove: "dock:approve",
   dockThumbnail: "dock:thumbnail",
   linksOpen: "links:open",
+  foundOpen: "found:open",
+  foundReveal: "found:reveal",
   appUpdate: "app:update",
   appInstallUpdate: "app:install-update",
   viewerShow: "viewer:show",

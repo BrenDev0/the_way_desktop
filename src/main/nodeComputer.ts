@@ -180,6 +180,15 @@ export class NodeComputer implements ComputerPort {
     }
   }
 
+  /** The real location of something the agent found, for the window to open or show; fenced like every read. */
+  async locate(path: string): Promise<{ absolute: string; isDirectory: boolean }> {
+    const { absolute, grant, rest } = await this.inside(path);
+    this.refuse(grant, rest);
+    const info = await stat(absolute).catch(() => null);
+    if (!info) throw new ToolError("That file no longer exists.");
+    return { absolute, isDirectory: info.isDirectory() };
+  }
+
   private hidden(grant: ComputerGrant, rest: string): boolean {
     return isSensitive(rest) || (grant.kind === "home" && isHomeNoise(rest));
   }

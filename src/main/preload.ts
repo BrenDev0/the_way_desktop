@@ -99,6 +99,10 @@ const desktop: DesktopBridge = {
   links: {
     open: (url) => ipcRenderer.invoke(CHANNELS.linksOpen, url) as Promise<void>,
   },
+  found: {
+    open: (path) => ipcRenderer.invoke(CHANNELS.foundOpen, path) as Promise<void>,
+    reveal: (path) => ipcRenderer.invoke(CHANNELS.foundReveal, path) as Promise<void>,
+  },
   app: {
     update: () => ipcRenderer.invoke(CHANNELS.appUpdate) as Promise<UpdateCheck>,
     installUpdate: () => ipcRenderer.invoke(CHANNELS.appInstallUpdate) as Promise<void>,

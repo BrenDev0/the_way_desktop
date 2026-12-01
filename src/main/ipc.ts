@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { extname, join } from "node:path";
 import { app, dialog, ipcMain, shell, type BrowserWindow, type IpcMainInvokeEvent } from "electron";
 import type { AuthService, AuthState } from "../core/auth";
 import { CHANNELS, type ToolCheck, type ViewedFile } from "../core/bridge";
@@ -332,6 +332,26 @@ export function registerAppHandlers(services: AppServices, mainWindow: () => Bro
     if (!["http:", "https:", "mailto:"].includes(target.protocol)) throw new Error("Only web and mail links open");
     await shell.openExternal(target.toString());
   });
+
+  handle(CHANNELS.foundOpen, forOperator(async (path) => {
+    const { absolute, isDirectory } = await services.computer.locate(requirePath(path));
+    const suffix = extname(absolute).slice(1).toLowerCase();
+    if (!isDirectory && !OPENABLE.has(suffix)) {
+      shell.showItemInFolder(absolute);
+      return;
+    }
+    const failed = await shell.openPath(absolute);
+    if (failed) throw new Error(failed);
+  }));
+  handle(CHANNELS.foundReveal, forOperator(async (path) => {
+    const { absolute, isDirectory } = await services.computer.locate(requirePath(path));
+    if (isDirectory) {
+      const failed = await shell.openPath(absolute);
+      if (failed) throw new Error(failed);
+    } else {
+      shell.showItemInFolder(absolute);
+    }
+  }));
 
   handle(CHANNELS.viewerProject, forOperator(async (projectName, path): Promise<ViewedFile> => {
     const { project, file } = await findProjectFile(projects, requireText(projectName, "project"), requirePath(path));
