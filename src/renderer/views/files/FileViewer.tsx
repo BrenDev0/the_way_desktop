@@ -25,6 +25,12 @@ export function FileViewer({ request, onClose }: { request: ViewRequest; onClose
   // a markdown file opens rendered; its source is one click away
   const [source, setSource] = useState(false);
   const close = useRef<HTMLButtonElement>(null);
+  const body = useRef<HTMLDivElement>(null);
+
+  function toggleFullscreen() {
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else void body.current?.requestFullscreen().catch(() => setNotice("No se pudo abrir en pantalla completa"));
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -45,7 +51,9 @@ export function FileViewer({ request, onClose }: { request: ViewRequest; onClose
 
   useEffect(() => {
     close.current?.focus();
-    const key = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
+    const key = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !document.fullscreenElement) onClose();
+    };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, [onClose]);
@@ -98,6 +106,9 @@ export function FileViewer({ request, onClose }: { request: ViewRequest; onClose
               {actual ? "AJUSTAR" : "TAMAÑO REAL"}
             </button>
           )}
+          {(kind === "image" || kind === "video") && (
+            <button type="button" className="ghost-button" onClick={toggleFullscreen}>PANTALLA COMPLETA</button>
+          )}
           {kind === "markdown" && (
             <button type="button" className="ghost-button" onClick={() => setSource((value) => !value)} aria-pressed={source}>
               {source ? "¶ VISTA" : "</> CÓDIGO"}
@@ -111,7 +122,7 @@ export function FileViewer({ request, onClose }: { request: ViewRequest; onClose
         </header>
         {notice && <p className="viewer__notice selectable" role="status">{notice}</p>}
 
-        <div className={`viewer__body viewer__body--${kind ?? "loading"}`}>
+        <div ref={body} className={`viewer__body viewer__body--${kind ?? "loading"}`}>
           {error && <p className="viewer__message" role="alert">{error}</p>}
           {!error && !file && <p className="viewer__message">Cargando…</p>}
           {kind === "image" && url && (

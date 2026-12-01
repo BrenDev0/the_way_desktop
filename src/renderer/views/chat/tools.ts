@@ -52,6 +52,7 @@ const TOOLS: Record<string, [label: string, place: Place]> = {
   AnimateImage: ["Animar imagen en video", "proyecto"],
   EditVideo: ["Editar video", "proyecto"],
   AddTextToVideo: ["Poner texto en video", "proyecto"],
+  AddLogoToVideo: ["Poner logo en video", "proyecto"],
   HtmlToPng: ["Convertir a imagen PNG", "proyecto"],
   StartBackgroundTask: ["Iniciar tarea en segundo plano", "agente"],
   CheckBackgroundTask: ["Revisar tarea en segundo plano", "agente"],
