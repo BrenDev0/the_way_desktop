@@ -260,6 +260,8 @@ export interface DesktopBridge {
     /** Downloads a project path ("" for all of it) into a local folder. */
     download(project: string, path: string, localFolder: string): Promise<DownloadResult>;
     removeEntry(projectId: string, kind: "file" | "folder", id: string): Promise<void>;
+    /** Deletes a whole project and every file in it. */
+    removeProject(projectId: string): Promise<void>;
   };
 }
 
@@ -348,4 +350,5 @@ export const CHANNELS = {
   projectsUpload: "projects:upload",
   projectsDownload: "projects:download",
   projectsRemoveEntry: "projects:remove-entry",
+  projectsRemoveProject: "projects:remove-project",
 } as const;

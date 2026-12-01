@@ -48,6 +48,10 @@ export class ProjectsApi implements ProjectsApiPort {
     return { id, name: created };
   }
 
+  async removeProject(projectId: string): Promise<void> {
+    await this.api.request("DELETE", `/projects/${projectId}`);
+  }
+
   async removeEntry(projectId: string, kind: "file" | "folder", id: string): Promise<void> {
     await this.api.request("DELETE", `/projects/${projectId}/${kind === "file" ? "files" : "folders"}/${id}`);
   }

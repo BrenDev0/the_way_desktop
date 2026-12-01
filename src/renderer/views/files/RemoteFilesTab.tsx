@@ -38,6 +38,7 @@ export function RemoteFilesTab({ projects, folder, localTarget, refreshKey, focu
   const [selected, setSelected] = useState<Selection>(null);
   const [creating, setCreating] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [typed, setTyped] = useState("");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
   const loaded = useRef(new Set<string>());
@@ -118,8 +119,26 @@ export function RemoteFilesTab({ projects, folder, localTarget, refreshKey, focu
     });
   }
 
+  async function removeProject(project: ProjectRef) {
+    setConfirmDelete(false);
+    await act(async () => {
+      await window.desktop.projects.removeProject(project.id);
+      loaded.current.delete(project.id);
+      setTrees((current) => { const next = new Map(current); next.delete(project.id); return next; });
+      setOpenProjects((current) => { const next = new Set(current); next.delete(project.id); return next; });
+      setSelected(null);
+      await onProjectsChanged();
+      const working = workingRemote?.project.toLowerCase() === project.name.toLowerCase();
+      setNotice({
+        error: false,
+        text: `Proyecto "${project.name}" eliminado con todo su contenido.${working ? " AGENTIX trabajaba ahí: elige otra carpeta o vuelve a trabajar en local." : ""}`,
+      });
+    });
+  }
+
   async function remove() {
-    if (!selected?.entry) return;
+    if (!selected) return;
+    if (!selected.entry) return removeProject(selected.project);
     const { project, entry } = selected;
     setConfirmDelete(false);
     await act(async () => {
@@ -217,7 +236,7 @@ export function RemoteFilesTab({ projects, folder, localTarget, refreshKey, focu
         <button type="button" className="ghost-button" disabled={busy || !selected || !folder} onClick={() => void download()} title={folder ? "Descargar a la carpeta local seleccionada" : "Elige primero una carpeta de trabajo"}>
           ↓ DESCARGAR
         </button>
-        <button type="button" className="ghost-button ghost-button--icon ghost-button--danger" disabled={busy || !selected?.entry} onClick={() => setConfirmDelete(true)} title="Eliminar del proyecto" aria-label="Eliminar del proyecto">✕</button>
+        <button type="button" className="ghost-button ghost-button--icon ghost-button--danger" disabled={busy || !selected} onClick={() => { setTyped(""); setConfirmDelete(true); }} title={selected?.entry ? "Eliminar del proyecto" : "Eliminar el proyecto"} aria-label="Eliminar">✕</button>
         <button type="button" className="ghost-button ghost-button--icon" disabled={busy} title="Actualizar" aria-label="Actualizar"
           onClick={() => void act(async () => {
             await onProjectsChanged();
@@ -230,10 +249,30 @@ export function RemoteFilesTab({ projects, folder, localTarget, refreshKey, focu
         </p>
       )}
 
-      {confirmDelete && selected?.entry && (
+      {confirmDelete && selected && (
         <div className="files__confirm" role="alertdialog" aria-label="Confirmar eliminación">
-          <span>¿Eliminar "{selected.entry.name}" de {selected.project.name}{selected.entry.kind === "folder" ? " con todo su contenido" : ""}? Tu copia local no se toca.</span>
-          <button type="button" className="ghost-button ghost-button--danger" onClick={() => void remove()}>ELIMINAR</button>
+          {selected.entry ? (
+            <span>¿Eliminar "{selected.entry.name}" de {selected.project.name}{selected.entry.kind === "folder" ? " con todo su contenido" : ""}? Tu copia local no se toca.</span>
+          ) : (
+            <>
+              <span>¿Eliminar el proyecto "{selected.project.name}" con todas sus carpetas y archivos? No se puede deshacer. Tu copia local no se toca. Escribe el nombre para confirmar:</span>
+              <input
+                className="tree__input"
+                autoFocus
+                aria-label="Nombre del proyecto para confirmar"
+                placeholder={selected.project.name}
+                value={typed}
+                onChange={(event) => setTyped(event.target.value)}
+                onKeyDown={(event) => { if (event.key === "Enter" && typed.trim() === selected.project.name) void remove(); }}
+              />
+            </>
+          )}
+          <button
+            type="button"
+            className="ghost-button ghost-button--danger"
+            disabled={!selected.entry && typed.trim() !== selected.project.name}
+            onClick={() => void remove()}
+          >ELIMINAR</button>
           <button type="button" className="ghost-button" onClick={() => setConfirmDelete(false)}>CANCELAR</button>
         </div>
       )}

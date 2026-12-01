@@ -294,6 +294,10 @@ export function registerAppHandlers(services: AppServices, mainWindow: () => Bro
     return projects.removeEntry(requireId(projectId, "project"), kind, requireId(id, "entry"));
   }));
 
+  handle(CHANNELS.projectsRemoveProject, forOperator((projectId) =>
+    projects.removeProject(requireId(projectId, "project")),
+  ));
+
   // Asked by the window on start, every few hours, and when the person presses BUSCAR. Public
   // on the server, so an expired session still hears about a new version. A server that cannot
   // be asked is answered as `failed`, not as "no update", so the window can say so.

@@ -168,6 +168,7 @@ const desktop: DesktopBridge = {
     upload: (localPath, project, destination) => ipcRenderer.invoke(CHANNELS.projectsUpload, localPath, project, destination),
     download: (project, path, localFolder) => ipcRenderer.invoke(CHANNELS.projectsDownload, project, path, localFolder),
     removeEntry: (projectId, kind, id) => ipcRenderer.invoke(CHANNELS.projectsRemoveEntry, projectId, kind, id),
+    removeProject: (projectId) => ipcRenderer.invoke(CHANNELS.projectsRemoveProject, projectId),
   },
 };
 
