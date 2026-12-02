@@ -29,6 +29,7 @@ const WHAT: Record<string, string> = {
   GenerateVideo: "Generar un video",
   AnimateImage: "Animar una imagen en video",
   EditVideo: "Editar un video",
+  LipSyncVideo: "Sincronizar los labios con la voz",
 };
 
 /** How each pickable value reads; anything unknown shows as itself. An image edit runs the
@@ -41,6 +42,9 @@ const OPTION: Record<string, { label: string; hint: string }> = {
   "seedance-2.5": { label: "Seedance 2.5", hint: "Realismo y varias escenas — hasta 30 s" },
   "seedance-2.0": { label: "Seedance 2.0", hint: "Realismo y varias escenas" },
   "kling-omni": { label: "Kling Omni", hint: "Cambia el video y conserva su movimiento" },
+  "veed-lipsync-2": { label: "VEED Lipsync 2", hint: "Buen equilibrio — US$0,07 por segundo" },
+  "sync-3": { label: "Sync 3", hint: "La mejor calidad — US$8 por minuto" },
+  "kling-lipsync": { label: "Kling LipSync", hint: "El más económico — solo clips de 2 a 10 s" },
 };
 const EDIT_OPTION: Record<string, { label: string; hint: string }> = {
   "gpt-image-2.5-flare": { label: "Flare Edit", hint: "Rápido — ideal para ajustes en varias rondas" },
@@ -48,7 +52,7 @@ const EDIT_OPTION: Record<string, { label: string; hint: string }> = {
 };
 const IMAGE_TOOLS = new Set(["GenerateImages", "EditImage"]);
 const IMAGES_PER_APPROVAL = 10;
-const VIDEO_TOOLS = new Set(["GenerateVideo", "AnimateImage", "EditVideo"]);
+const VIDEO_TOOLS = new Set(["GenerateVideo", "AnimateImage", "EditVideo", "LipSyncVideo"]);
 
 const CHOICE_LABEL: Record<string, string> = { model: "MODELO" };
 

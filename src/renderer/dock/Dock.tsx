@@ -27,9 +27,12 @@ const MODEL: Record<string, string> = {
   "seedance-2.5": "Seedance 2.5",
   "seedance-2.0": "Seedance 2.0",
   "kling-omni": "Kling Omni",
+  "veed-lipsync-2": "VEED Lipsync 2",
+  "sync-3": "Sync 3",
+  "kling-lipsync": "Kling LipSync",
 };
 const IMAGE_TOOLS = new Set(["GenerateImages", "EditImage"]);
-const VIDEO_TOOLS = new Set(["GenerateVideo", "AnimateImage", "EditVideo"]);
+const VIDEO_TOOLS = new Set(["GenerateVideo", "AnimateImage", "EditVideo", "LipSyncVideo"]);
 
 /**
  * The strip on the screen edge, in THE WAY's own look: every background task is a small CRT
