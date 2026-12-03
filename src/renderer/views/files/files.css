@@ -92,3 +92,13 @@
 .files__upload select:focus, .files__upload input:focus { border-color: var(--magenta); }
 .files__upload-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .files__upload-actions .connect-button { width: auto; min-height: 36px; min-width: 110px; padding: 6px 14px; font-size: 11px; }
+
+/* Deleting a whole project: a popup, since typing the name needs more room than the panel has. */
+.files__modal { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 24px; background: rgba(0, 0, 0, 0.6); }
+.files__modal-panel { width: min(460px, 100%); max-height: calc(100vh - 48px); overflow-y: auto; }
+.files__modal-panel h2 { margin: 0 0 8px; overflow-wrap: anywhere; }
+.files__modal-text { margin: 0 0 14px; color: var(--text); font-size: 12px; line-height: 1.6; }
+.files__modal-label { display: block; margin: 0 0 6px; color: var(--muted); font-size: 11px; }
+.files__modal-label strong { color: var(--text-bright); overflow-wrap: anywhere; }
+.files__modal-input { width: 100%; padding: 9px 10px; border: 1px solid var(--magenta); border-radius: 4px; outline: none; background: var(--field); color: var(--text-bright); font: inherit; font-size: 13px; user-select: text; caret-color: var(--accent); }
+.files__modal-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 18px; }

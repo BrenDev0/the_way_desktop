@@ -249,31 +249,51 @@ export function RemoteFilesTab({ projects, folder, localTarget, refreshKey, focu
         </p>
       )}
 
-      {confirmDelete && selected && (
+      {confirmDelete && selected?.entry && (
         <div className="files__confirm" role="alertdialog" aria-label="Confirmar eliminación">
-          {selected.entry ? (
-            <span>¿Eliminar "{selected.entry.name}" de {selected.project.name}{selected.entry.kind === "folder" ? " con todo su contenido" : ""}? Tu copia local no se toca.</span>
-          ) : (
-            <>
-              <span>¿Eliminar el proyecto "{selected.project.name}" con todas sus carpetas y archivos? No se puede deshacer. Tu copia local no se toca. Escribe el nombre para confirmar:</span>
-              <input
-                className="tree__input"
-                autoFocus
-                aria-label="Nombre del proyecto para confirmar"
-                placeholder={selected.project.name}
-                value={typed}
-                onChange={(event) => setTyped(event.target.value)}
-                onKeyDown={(event) => { if (event.key === "Enter" && typed.trim() === selected.project.name) void remove(); }}
-              />
-            </>
-          )}
-          <button
-            type="button"
-            className="ghost-button ghost-button--danger"
-            disabled={!selected.entry && typed.trim() !== selected.project.name}
-            onClick={() => void remove()}
-          >ELIMINAR</button>
+          <span>¿Eliminar "{selected.entry.name}" de {selected.project.name}{selected.entry.kind === "folder" ? " con todo su contenido" : ""}? Tu copia local no se toca.</span>
+          <button type="button" className="ghost-button ghost-button--danger" onClick={() => void remove()}>ELIMINAR</button>
           <button type="button" className="ghost-button" onClick={() => setConfirmDelete(false)}>CANCELAR</button>
+        </div>
+      )}
+
+      {confirmDelete && selected && !selected.entry && (
+        <div
+          className="files__modal"
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="delete-project-title"
+          onMouseDown={(event) => { if (event.target === event.currentTarget) setConfirmDelete(false); }}
+          onKeyDown={(event) => { if (event.key === "Escape") setConfirmDelete(false); }}
+        >
+          <div className="files__modal-panel connection-card">
+            <div className="card-heading"><span>ELIMINAR PROYECTO</span><span className="card-heading__accent">● NO SE PUEDE DESHACER</span></div>
+            <h2 id="delete-project-title">¿Eliminar "{selected.project.name}"?</h2>
+            <p className="files__modal-text">
+              Se borran el proyecto, todas sus carpetas y todos sus archivos del servidor. Tu copia local no se toca.
+            </p>
+            <label className="files__modal-label" htmlFor="delete-project-name">Escribe <strong className="selectable">{selected.project.name}</strong> para confirmar</label>
+            <input
+              id="delete-project-name"
+              className="files__modal-input"
+              autoFocus
+              autoComplete="off"
+              spellCheck={false}
+              placeholder={selected.project.name}
+              value={typed}
+              onChange={(event) => setTyped(event.target.value)}
+              onKeyDown={(event) => { if (event.key === "Enter" && typed.trim() === selected.project.name) void remove(); }}
+            />
+            <div className="files__modal-actions">
+              <button type="button" className="ghost-button" onClick={() => setConfirmDelete(false)}>CANCELAR</button>
+              <button
+                type="button"
+                className="ghost-button ghost-button--danger"
+                disabled={busy || typed.trim() !== selected.project.name}
+                onClick={() => void remove()}
+              >ELIMINAR PROYECTO</button>
+            </div>
+          </div>
         </div>
       )}
 
