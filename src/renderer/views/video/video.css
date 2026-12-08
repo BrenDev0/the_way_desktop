@@ -1,0 +1,9 @@
+.video__row { display: grid; grid-template-columns: 180px 1fr; gap: 12px; }
+.video__field { display: flex; flex-direction: column; gap: 6px; margin: 0 0 14px; }
+.video__field label { color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .12em; }
+.video__field textarea,
+.video__field input { padding: 10px 12px; border: 1px solid var(--border-dim); border-radius: 4px; background: var(--field); color: var(--text-bright); font: inherit; font-size: 12px; line-height: 1.5; }
+.video__field textarea { resize: vertical; }
+.video__field textarea:focus,
+.video__field input:focus { border-color: var(--accent); outline: none; }
+.video__problem { margin: 0 0 8px; color: var(--error); font-size: 11px; }

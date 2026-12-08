@@ -17,7 +17,7 @@
 
 .chat__toggles { display: flex; gap: 6px; margin-left: auto; flex: none; }
 .chat__toggle { display: none; }
-.chat__auto { padding: 6px 10px; font-size: 10px; }
+.chat__auto, .chat__video { padding: 6px 10px; font-size: 10px; }
 /* on is the risky state, so it is the loud one */
 .chat__auto--on { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 12%, transparent); color: var(--warn); }
 .chat__auto--on:hover { border-color: var(--warn); color: var(--text-bright); }

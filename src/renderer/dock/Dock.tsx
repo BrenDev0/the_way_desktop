@@ -32,7 +32,7 @@ const MODEL: Record<string, string> = {
   "kling-lipsync": "Kling LipSync",
 };
 const IMAGE_TOOLS = new Set(["GenerateImages", "EditImage"]);
-const VIDEO_TOOLS = new Set(["GenerateVideo", "AnimateImage", "EditVideo", "LipSyncVideo"]);
+const VIDEO_TOOLS = new Set(["GenerateVideo", "AnimateImage", "EditVideo", "LipSyncVideo", "RenderCodeVideo"]);
 
 /**
  * The strip on the screen edge, in THE WAY's own look: every background task is a small CRT

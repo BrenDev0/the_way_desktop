@@ -30,6 +30,7 @@ const WHAT: Record<string, string> = {
   AnimateImage: "Animar una imagen en video",
   EditVideo: "Editar un video",
   LipSyncVideo: "Sincronizar los labios con la voz",
+  RenderCodeVideo: "Generar un video con código",
 };
 
 /** How each pickable value reads; anything unknown shows as itself. An image edit runs the
@@ -52,7 +53,7 @@ const EDIT_OPTION: Record<string, { label: string; hint: string }> = {
 };
 const IMAGE_TOOLS = new Set(["GenerateImages", "EditImage"]);
 const IMAGES_PER_APPROVAL = 10;
-const VIDEO_TOOLS = new Set(["GenerateVideo", "AnimateImage", "EditVideo", "LipSyncVideo"]);
+const VIDEO_TOOLS = new Set(["GenerateVideo", "AnimateImage", "EditVideo", "LipSyncVideo", "RenderCodeVideo"]);
 
 const CHOICE_LABEL: Record<string, string> = { model: "MODELO" };
 

@@ -19,6 +19,7 @@ import { FileViewer } from "./files/FileViewer";
 import { FilesPanel, type FilesTab } from "./files/FilesPanel";
 import type { RemoteFocus } from "./files/RemoteFilesTab";
 import { errorText } from "./files/helpers";
+import { VideoPanel } from "./video/VideoPanel";
 import { conversationStore } from "../state/conversations";
 import { useVoice } from "../voice/useVoice";
 import "./workbench.css";
@@ -102,6 +103,7 @@ export function Workbench({ user, connected, onSignOut }: Props) {
   const [focus, setFocus] = useState<RemoteFocus | null>(null);
   // in a small window the files column becomes an overlay, opened from the chat bar
   const [overlay, setOverlay] = useState<"files" | null>(null);
+  const [videoOpen, setVideoOpen] = useState(false);
   const [launches, setLaunches] = useState<Launch[]>([]);
   // the file open in the viewer, if any
   const [viewing, setViewing] = useState<ViewRequest | null>(null);
@@ -722,6 +724,7 @@ export function Workbench({ user, connected, onSignOut }: Props) {
             >
               {autoOn ? "⚡ AUTO ON" : "AUTO OFF"}
             </button>
+            <button type="button" className="ghost-button chat__video" onClick={() => setVideoOpen(true)} title="Pedir un video: animado con código o generado con IA">▶ VIDEO</button>
             <button type="button" className="ghost-button chat__toggle chat__toggle--files" onClick={() => setOverlay((o) => (o === "files" ? null : "files"))} aria-pressed={overlay === "files"}>◧ ARCHIVOS</button>
           </span>
         </div>
@@ -823,6 +826,16 @@ export function Workbench({ user, connected, onSignOut }: Props) {
       ))}
 
       {viewing && <FileViewer request={viewing} onClose={closeViewer} />}
+      {videoOpen && (
+        <VideoPanel
+          busy={sending || serverTurn}
+          onClose={() => setVideoOpen(false)}
+          onSubmit={(message) => {
+            setVideoOpen(false);
+            void submit(message, false);
+          }}
+        />
+      )}
       {approvals[0] && <ApprovalDialog prompt={approvals[0]} onAnswer={(ok, feedback, args) => void answer(ok, feedback, args)} />}
     </div>
   );
