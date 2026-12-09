@@ -21,7 +21,8 @@ export interface ProducedFile {
 
 const WROTE = /(?:^|[\s-])(?:Wrote|Saved|saved) ([^\n/]+\/[^\n]+?) \(/g;
 const RENAMED = /(?:Renamed|Moved|Copied) [^\n]+? to ([^\n/]+\/[^\n]+?)(?: \(|\.?$)/gm;
-const PRODUCED = /Files in \.the_way\/([^\n:]+?)\/?: ([^\n]+?)\.?$/gm;
+// the list ends at its full stop: in older failed-task results the worker's report follows on the same line
+const PRODUCED = /Files in \.the_way\/([^\n:]+?)\/?: ([^\n]+?)(?:\.(?=\s)|\.?$)/gm;
 const DELIVERED = /Delivered to ([^\n/]+)\/([^\n:(]*?)(?: \([^\n)]*\))?: ([^\n]+)/g;
 const DELIVERED_ITEM = /^(.+?) \((\d+) files?\)$/;
 

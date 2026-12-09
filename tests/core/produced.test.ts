@@ -38,6 +38,14 @@ describe("producedFiles", () => {
     ]);
   });
 
+  it("stops a failed task's file list at its full stop", () => {
+    const result =
+      "TASK FAILED -- the worker could not complete the task. Files in .the_way/tasks/video-332e/: " +
+      "storyboard.json. It reported: No quedó terminado.";
+
+    expect(producedFiles(result)).toEqual([{ project: ".the_way", path: "tasks/video-332e/storyboard.json", kind: "file" }]);
+  });
+
   it("finds nothing in text that saved nothing", () => {
     expect(producedFiles("Deleted Web/old")).toEqual([]);
     expect(producedFiles(null)).toEqual([]);

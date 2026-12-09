@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import type { PendingToolCall } from "../../core/api";
+import { previewPicture } from "../../core/files/previewPicture";
 import { producedFiles, viewKind } from "../../core/files/produced";
 import type { TaskView } from "../../core/tasks/taskMonitor";
+import { PreviewPicture } from "../views/files/PreviewPicture";
 import { STATE, TaskDetails, ago } from "../views/tasks/TaskDetails";
 import "../views/workbench.css";
 import "../views/files/files.css";
@@ -239,6 +241,21 @@ export function Dock() {
  * A waiting task answered right here: what it wants to do, which model, yes or no. The
  * answer goes into the same question the app window holds, so it is given only once.
  */
+const loadThumbnail = (project: string, path: string) => window.desktop.dock.thumbnail(project, path);
+
+/** An approval's text, with the storyboard's pictures above it when it has them. */
+function DockPreview({ preview }: { preview: string }) {
+  const shown = previewPicture(preview);
+  return (
+    <>
+      {shown.picture && (
+        <PreviewPicture className="dock-ask__picture" project={shown.picture.project} path={shown.picture.path} load={loadThumbnail} />
+      )}
+      <pre className="dock-ask__preview selectable">{shown.text}</pre>
+    </>
+  );
+}
+
 function DockApproval({ task }: { task: TaskView }) {
   const calls = task.pendingApproval ?? [];
   const [picks, setPicks] = useState<Record<string, string>>(() => Object.fromEntries(calls.map((call) => [call.id, modelOf(call)])));
@@ -275,7 +292,7 @@ function DockApproval({ task }: { task: TaskView }) {
       {calls.map((call) => (
         <div key={call.id} className="dock-ask__call">
           <p className="dock-ask__what selectable">{call.detail ?? call.name}</p>
-          {call.preview && <pre className="dock-ask__preview selectable">{call.preview}</pre>}
+          {call.preview && <DockPreview preview={call.preview} />}
           {(call.choices?.model?.length ?? 0) > 1 && (
             <div className="dock-ask__models" role="radiogroup" aria-label="Modelo">
               {call.choices!.model.map((model) => (

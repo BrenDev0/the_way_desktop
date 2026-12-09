@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ApprovalPrompt } from "../../core/bridge";
+import { previewPicture } from "../../core/files/previewPicture";
+import { PreviewPicture } from "./files/PreviewPicture";
 
 interface Props {
   prompt: ApprovalPrompt;
@@ -59,6 +61,8 @@ const VIDEO_TOOLS = new Set(["GenerateVideo", "AnimateImage", "EditVideo", "LipS
 
 const CHOICE_LABEL: Record<string, string> = { model: "MODELO" };
 
+const loadPicture = (project: string, path: string) => window.desktop.viewer.project(project, path);
+
 /** One question at a time: the agent is paused until it is answered. */
 export function ApprovalDialog({ prompt, onAnswer }: Props) {
   const { call, preview, origin } = prompt;
@@ -83,6 +87,7 @@ export function ApprovalDialog({ prompt, onAnswer }: Props) {
   }, [prompt.id]);
 
   const changes = feedback.trim();
+  const shown = previewPicture(preview);
   const where = call.location === "desktop" ? "EN ESTE EQUIPO" : "EN EL SERVIDOR";
   const options = call.name === "EditImage" ? EDIT_OPTION : OPTION;
 
@@ -94,8 +99,11 @@ export function ApprovalDialog({ prompt, onAnswer }: Props) {
         <h2 id="approval-title">{WHAT[call.name] ?? call.name}</h2>
         <p className="approval__tool">{call.name}</p>
         {call.detail && <p className="approval__detail selectable">{call.detail}</p>}
+        {shown.picture && (
+          <PreviewPicture className="approval__picture" project={shown.picture.project} path={shown.picture.path} load={loadPicture} />
+        )}
         {preview
-          ? <pre className="approval__preview selectable">{preview}</pre>
+          ? <pre className="approval__preview selectable">{shown.text}</pre>
           : <pre className="approval__preview selectable">{JSON.stringify(call.args, null, 2)}</pre>}
 
         {choices.map(([name, values]) => (

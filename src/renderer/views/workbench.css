@@ -288,6 +288,11 @@
 .approval__tool { margin: 0 0 10px; color: var(--magenta); font-size: 11px; letter-spacing: .08em; }
 .approval__detail { margin: 0 0 10px; color: var(--text); font-size: 12px; white-space: pre-wrap; }
 .approval__preview { max-height: 320px; margin: 0 0 16px; padding: 12px; overflow: auto; border: 1px solid var(--border-dim); border-radius: 4px; background: var(--field); color: var(--text-bright); font-size: 12px; line-height: 1.5; white-space: pre-wrap; }
+.approval__picture { display: block; margin: 0 0 12px; border: 1px solid var(--border-dim); border-radius: 4px; background: var(--field); cursor: zoom-in; }
+.approval__picture img { display: block; width: 100%; max-height: 300px; object-fit: contain; }
+.approval__picture--large { cursor: zoom-out; }
+.approval__picture--large img { max-height: 75vh; }
+.approval__picture--loading, .approval__picture--missing { padding: 12px; color: var(--muted); font-size: 12px; cursor: default; }
 .approval__origin { margin: 0 0 6px; color: var(--accent); font-size: 10px; font-weight: 700; letter-spacing: .1em; }
 .approval__origin span { color: var(--text-bright); font-weight: 400; letter-spacing: 0; }
 .approval__choice { margin: 0 0 16px; padding: 0; border: 0; }
