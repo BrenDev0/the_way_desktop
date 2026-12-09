@@ -31,6 +31,8 @@ const WHAT: Record<string, string> = {
   EditVideo: "Editar un video",
   LipSyncVideo: "Sincronizar los labios con la voz",
   RenderCodeVideo: "Generar un video con código",
+  CreateStoryboard: "Aprobar el guion del video",
+  AddMusicToVideo: "Poner música de fondo",
 };
 
 /** How each pickable value reads; anything unknown shows as itself. An image edit runs the
@@ -80,6 +82,7 @@ export function ApprovalDialog({ prompt, onAnswer }: Props) {
     // a new prompt starts from what its own call asked for
   }, [prompt.id]);
 
+  const changes = feedback.trim();
   const where = call.location === "desktop" ? "EN ESTE EQUIPO" : "EN EL SERVIDOR";
   const options = call.name === "EditImage" ? EDIT_OPTION : OPTION;
 
@@ -127,16 +130,40 @@ export function ApprovalDialog({ prompt, onAnswer }: Props) {
             Esta aprobación cubre solo este video: tarda unos minutos y cada video se aprueba por separado.
           </p>
         )}
-        <label htmlFor="approval-feedback">SI LO RECHAZAS, ¿QUÉ DEBERÍA HACER EN SU LUGAR? (OPCIONAL)</label>
+        {call.name === "CreateStoryboard" && (
+          <p className="approval__covers">
+            Este es el guion toma por toma. No se genera ningún video hasta que lo apruebes; si algo no te convence
+            (un texto, la marca, la música, una toma), escríbelo abajo y te mostrará el guion corregido.
+          </p>
+        )}
+        <label htmlFor="approval-feedback">¿QUIERES CAMBIOS? ESCRÍBELOS Y SE REHARÁ ANTES DE EJECUTARSE (OPCIONAL)</label>
         <div className="url-field">
           <span aria-hidden="true">❯</span>
-          <input id="approval-feedback" value={feedback} onChange={(e) => setFeedback(e.target.value)} spellCheck={false} />
+          <input
+            id="approval-feedback"
+            value={feedback}
+            onChange={(e) => setFeedback(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter" && changes) onAnswer(false, changes); }}
+            spellCheck={false}
+          />
         </div>
+        {changes && (
+          <p className="approval__covers">
+            No se ejecutará así: el asistente aplicará tus cambios y te lo volverá a mostrar para que lo apruebes.
+          </p>
+        )}
         <div className="approval__actions">
-          <button type="button" className="ghost-button" onClick={() => onAnswer(false, feedback)}>RECHAZAR</button>
-          <button type="button" ref={allow} className="connect-button" onClick={() => onAnswer(true, "", choices.length ? picked : undefined)}>
-            PERMITIR <span aria-hidden="true">✓</span>
-          </button>
+          {/* Text in the box is never dropped: it always goes back as changes to make before anything runs. */}
+          <button type="button" className="ghost-button" onClick={() => onAnswer(false, changes)}>RECHAZAR</button>
+          {changes ? (
+            <button type="button" className="connect-button" onClick={() => onAnswer(false, changes)}>
+              PEDIR CAMBIOS <span aria-hidden="true">↻</span>
+            </button>
+          ) : (
+            <button type="button" ref={allow} className="connect-button" onClick={() => onAnswer(true, "", choices.length ? picked : undefined)}>
+              PERMITIR <span aria-hidden="true">✓</span>
+            </button>
+          )}
         </div>
       </div>
     </div>

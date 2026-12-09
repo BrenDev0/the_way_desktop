@@ -28,6 +28,11 @@ describe("the video form's message", () => {
     expect(message).toContain("Locución, con estas palabras exactas: Hola, bienvenidos.");
   });
 
+  it("says whether there is background music, in the user's words", () => {
+    expect(composeBrief(filled)).toContain("Música: ninguna");
+    expect(composeBrief({ ...filled, music: "  pop alegre con guitarra " })).toContain("Música: pop alegre con guitarra");
+  });
+
   it("is refused while nothing is said about what it shows, or for a length the video cannot have", () => {
     expect(briefProblem(EMPTY_BRIEF)).toMatch(/qué debe mostrar/);
     expect(briefProblem({ ...filled, seconds: 31 })).toMatch(/entre 3 y 30/);

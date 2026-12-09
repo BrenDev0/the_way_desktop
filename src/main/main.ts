@@ -240,8 +240,8 @@ function createServices(connection: ServerConnectionAdapter): AppServices {
   // those questions already on screen is answered and taken down. If none is being asked
   // right now (closed earlier), reading the list asks again -- and finds the answers waiting.
   dock.onApprove = async (_taskId, decisions) => {
-    for (const { callId, approved, args } of decisions) taskAnswers.preset(callId, { approved, args });
-    const answered = decisions.some(({ callId, approved, args }) => approvals.answerCall(callId, { approved, args }));
+    for (const { callId, approved, feedback, args } of decisions) taskAnswers.preset(callId, { approved, feedback, args });
+    const answered = decisions.some(({ callId, approved, feedback, args }) => approvals.answerCall(callId, { approved, feedback, args }));
     if (!answered) await tasks.refresh();
   };
   // Stopped from the strip: a question the task was asking comes down unanswered, since the

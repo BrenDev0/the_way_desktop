@@ -32,7 +32,7 @@ const MODEL: Record<string, string> = {
   "kling-lipsync": "Kling LipSync",
 };
 const IMAGE_TOOLS = new Set(["GenerateImages", "EditImage"]);
-const VIDEO_TOOLS = new Set(["GenerateVideo", "AnimateImage", "EditVideo", "LipSyncVideo", "RenderCodeVideo"]);
+const VIDEO_TOOLS = new Set(["GenerateVideo", "AnimateImage", "EditVideo", "LipSyncVideo", "RenderCodeVideo", "CreateStoryboard", "AddMusicToVideo"]);
 
 /**
  * The strip on the screen edge, in THE WAY's own look: every background task is a small CRT
@@ -242,17 +242,27 @@ export function Dock() {
 function DockApproval({ task }: { task: TaskView }) {
   const calls = task.pendingApproval ?? [];
   const [picks, setPicks] = useState<Record<string, string>>(() => Object.fromEntries(calls.map((call) => [call.id, modelOf(call)])));
-  const [sent, setSent] = useState<"yes" | "no" | null>(null);
+  const [sent, setSent] = useState<"yes" | "no" | "changes" | null>(null);
+  // changes asked for here go back to the task, which redoes the call and asks again
+  const [feedback, setFeedback] = useState("");
+  const changes = feedback.trim();
   // what the task asks to spend on, so the note and the refusal say the right thing
   const images = calls.some((call) => IMAGE_TOOLS.has(call.name));
   const videos = calls.some((call) => VIDEO_TOOLS.has(call.name));
 
   async function answer(approved: boolean) {
-    setSent(approved ? "yes" : "no");
+    // text in the box is never dropped: with it, nothing runs and the task redoes the call
+    const allowed = approved && !changes;
+    setSent(changes ? "changes" : approved ? "yes" : "no");
     try {
       await window.desktop.dock.approve(
         task.id,
-        calls.map((call) => ({ callId: call.id, approved, args: approved && picks[call.id] ? { model: picks[call.id] } : undefined })),
+        calls.map((call) => ({
+          callId: call.id,
+          approved: allowed,
+          ...(changes ? { feedback: changes } : {}),
+          args: allowed && picks[call.id] ? { model: picks[call.id] } : undefined,
+        })),
       );
     } catch {
       setSent(null);
@@ -286,13 +296,28 @@ function DockApproval({ task }: { task: TaskView }) {
       ))}
       {images && <p className="dock-ask__covers">Cubre hasta 10 imágenes en esta tarea.</p>}
       {videos && <p className="dock-ask__covers">Cada video se aprueba por separado.</p>}
+      {!sent && (
+        <input
+          className="dock-ask__changes"
+          aria-label="Cambios antes de ejecutarlo"
+          placeholder="¿Cambios? (opcional)"
+          value={feedback}
+          onChange={(e) => setFeedback(e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Enter" && changes) void answer(false); }}
+          spellCheck={false}
+        />
+      )}
       <div className="dock-ask__answer">
         {sent ? (
-          <span className="dock-ask__sent">{sent === "yes" ? "❯ Aprobado · continuando…" : `❯ Rechazado · sigue sin ${images ? "imágenes" : videos ? "el video" : "eso"}`}</span>
+          <span className="dock-ask__sent">
+            {sent === "yes" ? "❯ Aprobado · continuando…"
+              : sent === "changes" ? "❯ Cambios enviados · te lo volverá a mostrar"
+              : `❯ Rechazado · sigue sin ${images ? "imágenes" : videos ? "el video" : "eso"}`}
+          </span>
         ) : (
           <>
             <button type="button" className="ghost-button" onClick={() => void answer(false)}>[ NO ]</button>
-            <button type="button" className="connect-button dock-ask__yes" onClick={() => void answer(true)}>[ SÍ ]</button>
+            <button type="button" className="connect-button dock-ask__yes" onClick={() => void answer(true)}>{changes ? "[ CAMBIAR ]" : "[ SÍ ]"}</button>
           </>
         )}
       </div>

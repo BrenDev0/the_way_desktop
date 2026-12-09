@@ -163,6 +163,8 @@ html.dock-page body::before, html.dock-page body::after { display: none; }
 .dock-ask__model { flex: 1; padding: 5px 6px; border: 1px solid var(--border-dim); border-radius: 4px; background: var(--field); color: var(--text); font: inherit; font-size: 10px; font-weight: 700; letter-spacing: .06em; }
 .dock-ask__model:hover { border-color: var(--border); }
 .dock-ask__model--on { border-color: var(--magenta); background: rgba(255, 0, 255, 0.1); color: var(--magenta); }
+.dock-ask__changes { padding: 6px 8px; border: 1px solid var(--border-dim); border-radius: 4px; background: var(--field); color: var(--text-bright); font: inherit; font-size: 11px; }
+.dock-ask__changes:focus { border-color: var(--magenta); outline: none; }
 .dock-ask__covers { margin: 0; color: var(--muted); font-size: 10px; }
 .dock-ask__answer { display: flex; justify-content: flex-end; gap: 8px; }
 .dock-ask__answer .ghost-button { padding: 6px 12px; font-size: 10px; }

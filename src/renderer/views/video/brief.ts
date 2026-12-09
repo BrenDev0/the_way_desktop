@@ -11,6 +11,8 @@ export interface VideoBrief {
   texts: string;
   brand: string;
   voice: string;
+  /** The background music in words; empty for none. */
+  music: string;
 }
 
 export const MIN_SECONDS = 3;
@@ -34,19 +36,19 @@ export const THEMES: { theme: VideoTheme; label: string; hint: string; ai: strin
   {
     theme: "blocks",
     label: "Bloques",
-    hint: "Bloques de plástico brillantes sobre una base, que caen y encajan.",
+    hint: "Todo hecho de bloques de plástico brillantes: personas, calles, tiendas y objetos.",
     ai: "stop-motion animation made entirely of colourful glossy plastic toy bricks with visible studs, miniature set, soft studio light",
   },
   {
     theme: "anime",
     label: "Anime",
-    hint: "Colores planos, contornos gruesos, líneas de velocidad y textos de impacto.",
+    hint: "Colores planos, contornos gruesos, personajes de ojos grandes, líneas de velocidad.",
     ai: "Japanese anime style, cel-shaded flat colours, bold ink outlines, dynamic angles, speed lines, vivid saturated sky",
   },
   {
     theme: "neon",
     label: "Neón retro",
-    hint: "Noche synthwave: cuadrícula brillante, sol rayado y figuras de neón.",
+    hint: "Noche synthwave: calles y figuras de neón, cuadrícula brillante, sol rayado.",
     ai: "retro 1980s synthwave style, neon pink and cyan glow, glowing grid horizon, striped sun, purple dusk sky",
   },
 ];
@@ -60,6 +62,7 @@ export const EMPTY_BRIEF: VideoBrief = {
   texts: "",
   brand: "",
   voice: "",
+  music: "",
 };
 
 export function briefProblem(brief: VideoBrief): string | null {
@@ -90,5 +93,6 @@ export function composeBrief(brief: VideoBrief): string {
   if (texts.length) lines.push(`Textos en pantalla, exactos y en este orden:\n${texts.map((line) => `- ${line}`).join("\n")}`);
   if (brief.brand.trim()) lines.push(`Marca: ${brief.brand.trim()}`);
   lines.push(brief.voice.trim() ? `Locución, con estas palabras exactas: ${brief.voice.trim()}` : "Locución: ninguna");
+  lines.push(brief.music.trim() ? `Música: ${brief.music.trim()}` : "Música: ninguna");
   return lines.join("\n");
 }

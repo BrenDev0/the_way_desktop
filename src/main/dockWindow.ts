@@ -10,6 +10,8 @@ const WIDTH = 440;
 export interface DockDecision {
   callId: string;
   approved: boolean;
+  /** Changes to make before the call runs; the call is then sent back, not run. */
+  feedback?: string;
   args?: Record<string, string>;
 }
 
@@ -108,12 +110,13 @@ export class DockWindow {
       fromDock(event);
       if (typeof taskId !== "string" || !Array.isArray(decisions)) throw new Error("Invalid approval");
       const clean: DockDecision[] = decisions.flatMap((item) => {
-        const { callId, approved, args } = (item ?? {}) as { callId?: unknown; approved?: unknown; args?: unknown };
+        const { callId, approved, feedback, args } = (item ?? {}) as { callId?: unknown; approved?: unknown; feedback?: unknown; args?: unknown };
         if (typeof callId !== "string") return [];
         const picks = typeof args === "object" && args !== null
           ? Object.fromEntries(Object.entries(args).filter((entry): entry is [string, string] => typeof entry[1] === "string"))
           : undefined;
-        return [{ callId, approved: approved === true, args: picks }];
+        const changes = typeof feedback === "string" ? feedback.trim().slice(0, 2000) : "";
+        return [{ callId, approved: approved === true, ...(changes ? { feedback: changes } : {}), args: picks }];
       });
       await this.onApprove?.(taskId, clean);
     });

@@ -138,8 +138,19 @@ export function VideoPanel({ busy, onSubmit, onClose }: Props) {
           />
         </div>
 
+        <div className="video__field">
+          <label htmlFor="video-music">MÚSICA DE FONDO (OPCIONAL)</label>
+          <input
+            id="video-music"
+            type="text"
+            value={brief.music}
+            onChange={(event) => set("music", event.target.value)}
+            placeholder="Cómo suena: p. ej. pop alegre con guitarra, ritmo medio. Vacío: sin música."
+          />
+        </div>
+
         <p className="approval__covers">
-          AGENTIX te pedirá aprobar el video antes de hacerlo. {brief.kind === "animated"
+          Primero verás el guion toma por toma para aprobarlo o pedir cambios; luego AGENTIX te pedirá aprobar el video. {brief.kind === "animated"
             ? "Un video animado se genera en un minuto o dos."
             : "Un video con IA tarda varios minutos y cada uno se aprueba por separado."}
         </p>

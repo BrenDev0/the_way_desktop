@@ -223,7 +223,7 @@ export interface DesktopBridge {
     /** Brings the app forward showing one of the task's files. */
     show(target: ViewTarget): void;
     /** Answers what a task waits on, right from the strip: one decision for each call. */
-    approve(taskId: string, decisions: { callId: string; approved: boolean; args?: Record<string, string> }[]): Promise<void>;
+    approve(taskId: string, decisions: { callId: string; approved: boolean; feedback?: string; args?: Record<string, string> }[]): Promise<void>;
     /** Stops a task: what it made stays and it keeps its place. */
     stop(taskId: string): Promise<void>;
     /** Carries a stopped task on from where it stopped. */
