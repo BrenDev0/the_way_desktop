@@ -1,6 +1,6 @@
 export type VideoKind = "animated" | "generated";
 export type VideoShape = "16:9" | "9:16" | "1:1";
-export type VideoTheme = "none" | "blocks" | "anime" | "neon";
+export type VideoTheme = "none" | "blocks" | "anime" | "neon" | "brand";
 
 export interface VideoBrief {
   kind: VideoKind;
@@ -31,7 +31,7 @@ export const SHAPES: { shape: VideoShape; label: string; hint: string }[] = [
 ];
 
 /** ai is the same look in words, for a generated video, which is told its style in the prompt. */
-export const THEMES: { theme: VideoTheme; label: string; hint: string; ai: string }[] = [
+export const THEMES: { theme: VideoTheme; label: string; hint: string; ai: string; animatedOnly?: boolean }[] = [
   { theme: "none", label: "Sin tema", hint: "Estilo libre: AGENTIX decide el aspecto.", ai: "" },
   {
     theme: "blocks",
@@ -51,7 +51,19 @@ export const THEMES: { theme: VideoTheme; label: string; hint: string; ai: strin
     hint: "Noche synthwave: calles y figuras de neón, cuadrícula brillante, sol rayado.",
     ai: "retro 1980s synthwave style, neon pink and cyan glow, glowing grid horizon, striped sun, purple dusk sky",
   },
+  {
+    theme: "brand",
+    label: "Redes sociales",
+    hint: "Publicaciones para redes con los colores, el nombre y el logo de tu marca: ofertas, productos, consejos.",
+    ai: "",
+    animatedOnly: true,
+  },
 ];
+
+/** The themes the form offers for a kind: the brand theme draws motion graphics, so not for a filmed video. */
+export function themesFor(kind: VideoKind) {
+  return THEMES.filter((item) => kind === "animated" || !item.animatedOnly);
+}
 
 export const EMPTY_BRIEF: VideoBrief = {
   kind: "animated",
@@ -86,7 +98,7 @@ export function composeBrief(brief: VideoBrief): string {
     `Formato: ${brief.shape}`,
   ];
   const theme = THEMES.find((item) => item.theme === brief.theme);
-  if (theme && theme.theme !== "none") {
+  if (theme && theme.theme !== "none" && (brief.kind === "animated" || !theme.animatedOnly)) {
     lines.push(brief.kind === "animated" ? `Tema: ${theme.label} (${theme.theme})` : `Estilo visual: ${theme.ai} (tema ${theme.label})`);
   }
   const texts = brief.texts.split("\n").map((line) => line.trim()).filter(Boolean);

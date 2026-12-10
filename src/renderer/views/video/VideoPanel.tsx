@@ -5,7 +5,7 @@ import {
   MAX_SECONDS,
   MIN_SECONDS,
   SHAPES,
-  THEMES,
+  themesFor,
   briefProblem,
   composeBrief,
   type VideoBrief,
@@ -61,7 +61,7 @@ export function VideoPanel({ busy, onSubmit, onClose }: Props) {
         <fieldset className="approval__choice">
           <legend>TEMA</legend>
           <div className="approval__options" role="radiogroup">
-            {THEMES.map(({ theme, label, hint }) => (
+            {themesFor(brief.kind).map(({ theme, label, hint }) => (
               <label key={theme} className={brief.theme === theme ? "approval__option approval__option--on" : "approval__option"}>
                 <input type="radio" name="video-theme" value={theme} checked={brief.theme === theme} onChange={() => set("theme", theme)} />
                 <span className="approval__option-label">{label}</span>

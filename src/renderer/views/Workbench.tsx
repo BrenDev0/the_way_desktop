@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent } from "react";
 import type { Attachment, ChatFolder, ChatMessage, Conversation, DesktopUser, TurnPause } from "../../core/api";
 import { pauseText, retryHint } from "../../core/conversations/pause";
 import type { ApprovalPrompt, ThemeChoice, WorkingPlace } from "../../core/bridge";
 import { useAppearance } from "../appearance";
 import { Logo } from "../Logo";
 import { transcript } from "../../core/conversations/transcript";
+import { producedFiles } from "../../core/files/produced";
 import type { ProjectRef } from "../../core/tools/ports";
 import type { UpdateCheck } from "../../core/update";
 import { ApprovalDialog } from "./ApprovalDialog";
@@ -547,6 +548,9 @@ export function Workbench({ user, connected, onSignOut }: Props) {
   }
 
   const pendingNames = status?.pendingToolCalls.map((call) => call.name) ?? [];
+  const items = useMemo(() => transcript(messages), [messages]);
+  // a reply that names a file the tools made gets a link that opens it
+  const madeFiles = useMemo(() => items.flatMap((item) => item.tools.flatMap((tool) => producedFiles(tool.result))), [items]);
 
   return (
     <div className={overlay ? `workbench workbench--${overlay}` : "workbench"}>
@@ -639,14 +643,14 @@ export function Workbench({ user, connected, onSignOut }: Props) {
         )}
 
         <div className="chat__log">
-          {transcript(messages).map((item, index) => (
+          {items.map((item, index) => (
             <article key={index} className={`bubble bubble--${item.role}`}>
               {item.tools.length > 0 && (
                 <div className="bubble__tools">
                   {item.tools.map((tool) => <ToolCard key={tool.id} tool={tool} waiting={sending} onOpenFile={openFile} />)}
                 </div>
               )}
-              {item.text && (item.role === "assistant" ? <Markdown text={item.text} /> : <p className="selectable">{item.text}</p>)}
+              {item.text && (item.role === "assistant" ? <Markdown text={item.text} files={madeFiles} onOpenFile={openFile} /> : <p className="selectable">{item.text}</p>)}
               {item.attachments.length > 0 && (
                 <FileChips
                   files={item.attachments.map((file) => ({ project: file.project, path: file.path, kind: "file" as const }))}
@@ -657,7 +661,7 @@ export function Workbench({ user, connected, onSignOut }: Props) {
           ))}
           {live && (
             <article className="bubble bubble--assistant bubble--live" aria-live="polite">
-              <Markdown text={live} />
+              <Markdown text={live} files={madeFiles} onOpenFile={openFile} />
             </article>
           )}
           {!messages.length && !live && (
