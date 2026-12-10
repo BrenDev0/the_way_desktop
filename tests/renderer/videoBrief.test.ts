@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EMPTY_BRIEF, briefProblem, composeBrief, themesFor } from "../../src/renderer/views/video/brief";
+import { EMPTY_BRIEF, briefProblem, composeBrief, prefillBrief, themesFor } from "../../src/renderer/views/video/brief";
 
 const filled = { ...EMPTY_BRIEF, what: "Un cubo 3D que gira y se vuelve el logo" };
 
@@ -46,23 +46,28 @@ describe("the video form's theme", () => {
     expect(composeBrief(filled)).not.toMatch(/Tema:|Estilo visual:/);
   });
 
-  it("names the theme for an animated video, by the key the assistant reads it with", () => {
-    expect(composeBrief({ ...filled, theme: "blocks" })).toContain("Tema: Bloques (blocks)");
-    expect(composeBrief({ ...filled, theme: "neon" })).toContain("Tema: Neón retro (neon)");
+  it("names the social theme for an animated video, by the key the assistant reads it with", () => {
     expect(composeBrief({ ...filled, theme: "brand" })).toContain("Tema: Redes sociales (brand)");
   });
 
-  it("puts the look into words for a generated video, which is told its style in the prompt", () => {
-    const message = composeBrief({ ...filled, kind: "generated", theme: "anime" });
+  it("offers the social theme only for animated videos, and only the themes that still exist", () => {
+    expect(themesFor("animated").map((item) => item.theme)).toEqual(["none", "brand"]);
+    expect(themesFor("generated").map((item) => item.theme)).toEqual(["none"]);
+    expect(composeBrief({ ...filled, kind: "generated", theme: "brand" })).not.toMatch(/Tema:|Estilo visual:/);
+  });
+});
 
-    expect(message).toContain("Estilo visual: Japanese anime style, cel-shaded flat colours");
-    expect(message).toContain("(tema Anime)");
-    expect(message).not.toContain("Tema: Anime");
+describe("the form opened by the assistant", () => {
+  it("is filled with what the user said and nothing else", () => {
+    const brief = prefillBrief({ kind: "animated", what: "Oferta 2x1 de mi panadería", shape: "9:16", social: true, texts: ["2x1 en conchas", " ", "Pide por WhatsApp"], brand: "La Espiga" });
+
+    expect(brief).toMatchObject({ kind: "animated", what: "Oferta 2x1 de mi panadería", shape: "9:16", theme: "brand", texts: "2x1 en conchas\nPide por WhatsApp", brand: "La Espiga", voice: "", music: "" });
+    expect(brief.seconds).toBe(EMPTY_BRIEF.seconds);
   });
 
-  it("offers the brand theme only for animated videos", () => {
-    expect(themesFor("animated").map((item) => item.theme)).toContain("brand");
-    expect(themesFor("generated").map((item) => item.theme)).not.toContain("brand");
-    expect(composeBrief({ ...filled, kind: "generated", theme: "brand" })).not.toMatch(/Tema:|Estilo visual:/);
+  it("falls back to the form's own start for anything missing or out of range", () => {
+    expect(prefillBrief({})).toEqual({ ...EMPTY_BRIEF, kind: "animated" });
+    expect(prefillBrief({ seconds: 90, shape: "4:3", social: true, kind: "generated" })).toMatchObject({ seconds: 10, shape: "16:9", theme: "none", kind: "generated" });
+    expect(prefillBrief({ seconds: 12.4 }).seconds).toBe(12);
   });
 });

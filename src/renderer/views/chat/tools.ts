@@ -56,6 +56,7 @@ const TOOLS: Record<string, [label: string, place: Place]> = {
   ComposeVideo: ["Unir imágenes y clips en un video", "proyecto"],
   RenderCodeVideo: ["Generar video con código", "proyecto"],
   ReadVideoTheme: ["Leer guía del tema de video", "proyecto"],
+  OpenVideoForm: ["Abrir el formulario de video", "agente"],
   DrawStoryboard: ["Dibujar el guion", "proyecto"],
   CreateStoryboard: ["Guion del video", "proyecto"],
   AddMusicToVideo: ["Poner música en video", "proyecto"],

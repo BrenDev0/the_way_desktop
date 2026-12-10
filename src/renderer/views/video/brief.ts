@@ -1,6 +1,6 @@
 export type VideoKind = "animated" | "generated";
 export type VideoShape = "16:9" | "9:16" | "1:1";
-export type VideoTheme = "none" | "blocks" | "anime" | "neon" | "brand";
+export type VideoTheme = "none" | "brand";
 
 export interface VideoBrief {
   kind: VideoKind;
@@ -30,37 +30,17 @@ export const SHAPES: { shape: VideoShape; label: string; hint: string }[] = [
   { shape: "1:1", label: "Cuadrado", hint: "1:1 · publicaciones" },
 ];
 
-/** ai is the same look in words, for a generated video, which is told its style in the prompt. */
-export const THEMES: { theme: VideoTheme; label: string; hint: string; ai: string; animatedOnly?: boolean }[] = [
-  { theme: "none", label: "Sin tema", hint: "Estilo libre: AGENTIX decide el aspecto.", ai: "" },
-  {
-    theme: "blocks",
-    label: "Bloques",
-    hint: "Todo hecho de bloques de plástico brillantes: personas, calles, tiendas y objetos.",
-    ai: "stop-motion animation made entirely of colourful glossy plastic toy bricks with visible studs, miniature set, soft studio light",
-  },
-  {
-    theme: "anime",
-    label: "Anime",
-    hint: "Colores planos, contornos gruesos, personajes de ojos grandes, líneas de velocidad.",
-    ai: "Japanese anime style, cel-shaded flat colours, bold ink outlines, dynamic angles, speed lines, vivid saturated sky",
-  },
-  {
-    theme: "neon",
-    label: "Neón retro",
-    hint: "Noche synthwave: calles y figuras de neón, cuadrícula brillante, sol rayado.",
-    ai: "retro 1980s synthwave style, neon pink and cyan glow, glowing grid horizon, striped sun, purple dusk sky",
-  },
+export const THEMES: { theme: VideoTheme; label: string; hint: string; animatedOnly?: boolean }[] = [
+  { theme: "none", label: "Sin tema", hint: "Estilo libre: AGENTIX decide el aspecto." },
   {
     theme: "brand",
     label: "Redes sociales",
     hint: "Publicaciones para redes con los colores, el nombre y el logo de tu marca: ofertas, productos, consejos.",
-    ai: "",
     animatedOnly: true,
   },
 ];
 
-/** The themes the form offers for a kind: the brand theme draws motion graphics, so not for a filmed video. */
+/** The themes the form offers for a kind: the social theme draws motion graphics, so not for a filmed video. */
 export function themesFor(kind: VideoKind) {
   return THEMES.filter((item) => kind === "animated" || !item.animatedOnly);
 }
@@ -98,13 +78,33 @@ export function composeBrief(brief: VideoBrief): string {
     `Formato: ${brief.shape}`,
   ];
   const theme = THEMES.find((item) => item.theme === brief.theme);
-  if (theme && theme.theme !== "none" && (brief.kind === "animated" || !theme.animatedOnly)) {
-    lines.push(brief.kind === "animated" ? `Tema: ${theme.label} (${theme.theme})` : `Estilo visual: ${theme.ai} (tema ${theme.label})`);
-  }
+  if (theme && theme.theme !== "none" && brief.kind === "animated") lines.push(`Tema: ${theme.label} (${theme.theme})`);
   const texts = brief.texts.split("\n").map((line) => line.trim()).filter(Boolean);
   if (texts.length) lines.push(`Textos en pantalla, exactos y en este orden:\n${texts.map((line) => `- ${line}`).join("\n")}`);
   if (brief.brand.trim()) lines.push(`Marca: ${brief.brand.trim()}`);
   lines.push(brief.voice.trim() ? `Locución, con estas palabras exactas: ${brief.voice.trim()}` : "Locución: ninguna");
   lines.push(brief.music.trim() ? `Música: ${brief.music.trim()}` : "Música: ninguna");
   return lines.join("\n");
+}
+
+const SHAPE_VALUES: VideoShape[] = ["16:9", "9:16", "1:1"];
+
+/** The form filled in from what the assistant heard the user ask for: only what was said, the rest as the form starts. */
+export function prefillBrief(args: Record<string, unknown>): VideoBrief {
+  const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
+  const kind: VideoKind = args.kind === "generated" ? "generated" : "animated";
+  const seconds = typeof args.seconds === "number" && args.seconds >= MIN_SECONDS && args.seconds <= MAX_SECONDS ? Math.round(args.seconds) : EMPTY_BRIEF.seconds;
+  const shape = SHAPE_VALUES.find((value) => value === args.shape) ?? EMPTY_BRIEF.shape;
+  const texts = Array.isArray(args.texts) ? args.texts.map(text).filter(Boolean).join("\n") : "";
+  return {
+    kind,
+    what: text(args.what),
+    seconds,
+    shape,
+    theme: args.social === true && kind === "animated" ? "brand" : "none",
+    texts,
+    brand: text(args.brand),
+    voice: text(args.voice),
+    music: text(args.music),
+  };
 }

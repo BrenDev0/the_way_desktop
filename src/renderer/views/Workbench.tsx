@@ -21,6 +21,7 @@ import { FilesPanel, type FilesTab } from "./files/FilesPanel";
 import type { RemoteFocus } from "./files/RemoteFilesTab";
 import { errorText } from "./files/helpers";
 import { VideoPanel } from "./video/VideoPanel";
+import { prefillBrief, type VideoBrief } from "./video/brief";
 import { conversationStore } from "../state/conversations";
 import { useVoice } from "../voice/useVoice";
 import "./workbench.css";
@@ -105,6 +106,8 @@ export function Workbench({ user, connected, onSignOut }: Props) {
   // in a small window the files column becomes an overlay, opened from the chat bar
   const [overlay, setOverlay] = useState<"files" | null>(null);
   const [videoOpen, setVideoOpen] = useState(false);
+  const [videoPrefill, setVideoPrefill] = useState<VideoBrief | undefined>(undefined);
+  const formCalls = useRef(new Set<string>());
   const [launches, setLaunches] = useState<Launch[]>([]);
   // the file open in the viewer, if any
   const [viewing, setViewing] = useState<ViewRequest | null>(null);
@@ -549,6 +552,19 @@ export function Workbench({ user, connected, onSignOut }: Props) {
 
   const pendingNames = status?.pendingToolCalls.map((call) => call.name) ?? [];
   const items = useMemo(() => transcript(messages), [messages]);
+  // the assistant heard a video request: the form opens with what the user already said
+  // (only during a live turn, so an old conversation being read never reopens it)
+  useEffect(() => {
+    if (!sending && !serverTurn) return;
+    for (const item of items) {
+      for (const tool of item.tools) {
+        if (tool.name !== "OpenVideoForm" || tool.result === null || formCalls.current.has(tool.id)) continue;
+        formCalls.current.add(tool.id);
+        setVideoPrefill(prefillBrief(tool.args));
+        setVideoOpen(true);
+      }
+    }
+  }, [items, sending, serverTurn]);
   // a reply that names a file the tools made gets a link that opens it
   const madeFiles = useMemo(() => items.flatMap((item) => item.tools.flatMap((tool) => producedFiles(tool.result))), [items]);
 
@@ -728,7 +744,7 @@ export function Workbench({ user, connected, onSignOut }: Props) {
             >
               {autoOn ? "⚡ AUTO ON" : "AUTO OFF"}
             </button>
-            <button type="button" className="ghost-button chat__video" onClick={() => setVideoOpen(true)} title="Pedir un video: animado con código o generado con IA">▶ VIDEO</button>
+            <button type="button" className="ghost-button chat__video" onClick={() => { setVideoPrefill(undefined); setVideoOpen(true); }} title="Pedir un video: animado con código o generado con IA">▶ VIDEO</button>
             <button type="button" className="ghost-button chat__toggle chat__toggle--files" onClick={() => setOverlay((o) => (o === "files" ? null : "files"))} aria-pressed={overlay === "files"}>◧ ARCHIVOS</button>
           </span>
         </div>
@@ -832,6 +848,8 @@ export function Workbench({ user, connected, onSignOut }: Props) {
       {viewing && <FileViewer request={viewing} onClose={closeViewer} />}
       {videoOpen && (
         <VideoPanel
+          key={videoPrefill ? "asked" : "blank"}
+          initial={videoPrefill}
           busy={sending || serverTurn}
           onClose={() => setVideoOpen(false)}
           onSubmit={(message) => {

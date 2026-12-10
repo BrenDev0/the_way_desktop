@@ -13,14 +13,16 @@ import {
 import "./video.css";
 
 interface Props {
+  /** what the assistant already heard the user ask for; the form starts empty without it */
+  initial?: VideoBrief;
   /** the assistant is on a turn: the brief would not go, so it waits */
   busy: boolean;
   onSubmit: (message: string) => void;
   onClose: () => void;
 }
 
-export function VideoPanel({ busy, onSubmit, onClose }: Props) {
-  const [brief, setBrief] = useState<VideoBrief>(EMPTY_BRIEF);
+export function VideoPanel({ initial, busy, onSubmit, onClose }: Props) {
+  const [brief, setBrief] = useState<VideoBrief>(initial ?? EMPTY_BRIEF);
   const [shown, setShown] = useState(false);
   const first = useRef<HTMLTextAreaElement>(null);
   const problem = briefProblem(brief);
