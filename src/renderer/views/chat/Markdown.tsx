@@ -140,7 +140,7 @@ function ProjectLink({ target, children }: { target: string; children: ReactNode
     <a
       href="#"
       className="markdown__link"
-      title={path}
+      title={path.startsWith(".the_way/") ? path.split("/").pop() : path}
       onClick={(event) => {
         event.preventDefault();
         open({ project: path.slice(0, slash), path: path.slice(slash + 1), kind: "file" });

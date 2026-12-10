@@ -71,3 +71,13 @@ describe("the form opened by the assistant", () => {
     expect(prefillBrief({ seconds: 12.4 }).seconds).toBe(12);
   });
 });
+
+describe("the voiceover and the length", () => {
+  it("must fit: about two words a second", () => {
+    const voice = Array.from({ length: 37 }, () => "palabra").join(" ");
+
+    expect(briefProblem({ ...filled, seconds: 10, voice })).toBe("La locución tiene 37 palabras, pero en 10 s caben unas 20. Acórtala o alarga el video.");
+    expect(briefProblem({ ...filled, seconds: 20, voice })).toBeNull();
+    expect(briefProblem({ ...filled, seconds: 10, voice: "Diciembre llegó a SLS. Veinte por ciento todo el mes." })).toBeNull();
+  });
+});

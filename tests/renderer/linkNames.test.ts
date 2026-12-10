@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { producedFiles } from "../../src/core/files/produced";
 import { linkNames } from "../../src/renderer/views/chat/Markdown";
 
 const files = [
@@ -25,5 +26,20 @@ describe("a reply that names the files that were made", () => {
 
   it("does not cut a longer name short", () => {
     expect(linkNames("la-espiga-reel-final.mp4", files)).not.toContain("la-espiga-reel.mp4");
+  });
+});
+
+describe("a finished background task's notice", () => {
+  it("lists the files that its reply can then link", () => {
+    const notice = "A background task finished while the user was away.\nFiles in .the_way/tasks/crear-reel-153d5093/: sls-base.mp4, sls-storyboard.jpg, sls-storyboard.json.\nIt is complete.";
+
+    const made = producedFiles(notice);
+    const linked = linkNames("Se creó:\n\nsls-base.mp4\nsls-storyboard.jpg", made);
+
+    expect(made.map((file) => file.path)).toEqual([
+      "tasks/crear-reel-153d5093/sls-base.mp4", "tasks/crear-reel-153d5093/sls-storyboard.jpg", "tasks/crear-reel-153d5093/sls-storyboard.json",
+    ]);
+    expect(linked).toContain("[sls-base.mp4](projectfile:.the_way%2Ftasks%2Fcrear-reel-153d5093%2Fsls-base.mp4)");
+    expect(linked).toContain("[sls-storyboard.jpg](projectfile:");
   });
 });

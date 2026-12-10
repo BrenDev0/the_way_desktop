@@ -4,7 +4,7 @@ import { pauseText, retryHint } from "../../core/conversations/pause";
 import type { ApprovalPrompt, ThemeChoice, WorkingPlace } from "../../core/bridge";
 import { useAppearance } from "../appearance";
 import { Logo } from "../Logo";
-import { transcript } from "../../core/conversations/transcript";
+import { textOf, transcript } from "../../core/conversations/transcript";
 import { producedFiles } from "../../core/files/produced";
 import type { ProjectRef } from "../../core/tools/ports";
 import type { UpdateCheck } from "../../core/update";
@@ -565,8 +565,12 @@ export function Workbench({ user, connected, onSignOut }: Props) {
       }
     }
   }, [items, sending, serverTurn]);
-  // a reply that names a file the tools made gets a link that opens it
-  const madeFiles = useMemo(() => items.flatMap((item) => item.tools.flatMap((tool) => producedFiles(tool.result))), [items]);
+  // a reply that names a file that was made gets a link that opens it: what the tools reported, and the
+  // notice of a finished background task, which lists its files in a message of its own
+  const madeFiles = useMemo(
+    () => messages.filter((message) => message.role !== "assistant").flatMap((message) => producedFiles(textOf(message.content))),
+    [messages],
+  );
 
   return (
     <div className={overlay ? `workbench workbench--${overlay}` : "workbench"}>

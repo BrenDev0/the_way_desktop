@@ -18,6 +18,12 @@ export interface VideoBrief {
 export const MIN_SECONDS = 3;
 export const MAX_SECONDS = 30;
 export const MIN_WHAT_CHARS = 15;
+/** A voice at a natural pace says about this many words a second (the server refuses a longer script). */
+export const VOICE_WORDS_PER_SECOND = 2.2;
+
+export function voiceRoom(seconds: number): number {
+  return Math.max(0, Math.floor((seconds - 0.5) * VOICE_WORDS_PER_SECOND));
+}
 
 export const KINDS: { kind: VideoKind; label: string; hint: string }[] = [
   { kind: "animated", label: "Video animado", hint: "Gráficos, 3D, textos animados, explicaciones, tarjetas de título. Texto exacto y sin costo de IA." },
@@ -61,6 +67,10 @@ export function briefProblem(brief: VideoBrief): string | null {
   if (brief.what.trim().length < MIN_WHAT_CHARS) return "Cuéntale a AGENTIX qué debe mostrar el video, aunque sea en una frase completa.";
   if (!Number.isFinite(brief.seconds) || brief.seconds < MIN_SECONDS || brief.seconds > MAX_SECONDS) {
     return `La duración debe estar entre ${MIN_SECONDS} y ${MAX_SECONDS} segundos.`;
+  }
+  const spoken = brief.voice.split(/\s+/).filter(Boolean).length;
+  if (spoken > voiceRoom(brief.seconds)) {
+    return `La locución tiene ${spoken} palabras, pero en ${brief.seconds} s caben unas ${voiceRoom(brief.seconds)}. Acórtala o alarga el video.`;
   }
   return null;
 }
